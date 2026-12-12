@@ -6,7 +6,6 @@
         public string Name { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public DateTimeOffset CreatedAt { get; set; }
-
         public ICollection<Project> Projects { get; set; } = new List<Project>();
         public ICollection<WorkTask> AssignedTasks { get; set; } = new List<WorkTask>();
         public ICollection<Project> CreatedProjects { get; set; } = new List<Project>();

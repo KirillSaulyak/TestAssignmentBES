@@ -30,6 +30,7 @@ artifacts/
 
 # ASP.NET Scaffolding
 ScaffoldingReadMe.txt
+appsettings.Development.json
 
 # NuGet Packages
 *.nupkg
