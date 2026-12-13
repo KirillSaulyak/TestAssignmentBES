@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using System.Net.Sockets;
 using TaskTracker.Infrastructure.Persistence;
+using TaskTracker.Infrastructure.Persistence.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +22,11 @@ await using (var scope = app.Services.CreateAsyncScope())
         .GetRequiredService<TaskTrackerDbContext>();
 
     await dbContext.Database.MigrateAsync();
+
+    if (app.Environment.IsDevelopment())
+    {
+        await DbSeeder.SeedAsync(dbContext);
+    }
 }
 
 // Configure the HTTP request pipeline.

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TaskTracker.Domain.Entities;
+using TaskTracker.Infrastructure.Persistence.Seed;
 
 namespace TaskTracker.Infrastructure.Persistence.Configurations
 {
@@ -19,6 +20,26 @@ namespace TaskTracker.Infrastructure.Persistence.Configurations
 
             builder.HasIndex(status => status.Name)
                 .IsUnique();
+
+            builder.HasData(
+                new WorkTaskStatus
+                {
+                    Id = SeedIds.StatusToDo,
+                    Name = "To Do",
+                    Description = "Task is ready to be started."
+                },
+                new WorkTaskStatus
+                {
+                    Id = SeedIds.StatusInProgress,
+                    Name = "In Progress",
+                    Description = "Task is currently being worked on."
+                },
+                new WorkTaskStatus
+                {
+                    Id = SeedIds.StatusDone,
+                    Name = "Done",
+                    Description = "Task is completed."
+                });
         }
     }
 }

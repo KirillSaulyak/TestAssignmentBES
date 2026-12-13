@@ -229,6 +229,26 @@ namespace TaskTracker.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("WorkTaskStatuses");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("11111111-1111-1111-1111-111111111111"),
+                            Description = "Task is ready to be started.",
+                            Name = "To Do"
+                        },
+                        new
+                        {
+                            Id = new Guid("22222222-2222-2222-2222-222222222222"),
+                            Description = "Task is currently being worked on.",
+                            Name = "In Progress"
+                        },
+                        new
+                        {
+                            Id = new Guid("33333333-3333-3333-3333-333333333333"),
+                            Description = "Task is completed.",
+                            Name = "Done"
+                        });
                 });
 
             modelBuilder.Entity("UserWorkTask", b =>
