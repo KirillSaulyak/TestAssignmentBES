@@ -5,23 +5,49 @@ using TaskTracker.Application.DTOs.WorkTaskStatus;
 
 namespace TaskTracker.Api.Controllers
 {
+    /// <summary>
+    /// Manages work tasks.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
+    [Produces("application/json")]
     public class WorkTasksController : ControllerBase
     {
+        /// <summary>
+        /// Returns all work tasks.
+        /// </summary>
+        /// <returns>A list of work tasks.</returns>
+        /// <response code="200">The list of work tasks.</response>
         [HttpGet]
+        [ProducesResponseType(typeof(IReadOnlyList<WorkTaskDto>), StatusCodes.Status200OK)]
         public ActionResult<IReadOnlyList<WorkTaskDto>> GetAll()
         {
             return Ok(new[] { StubTask() });
         }
 
+        /// <summary>
+        /// Returns a work task by identifier.
+        /// </summary>
+        /// <param name="id">Task identifier.</param>
+        /// <returns>The requested work task.</returns>
+        /// <response code="200">The task was found.</response>
+        /// <response code="404">The task was not found.</response>
         [HttpGet("{id:guid}")]
+        [ProducesResponseType(typeof(WorkTaskDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public ActionResult<WorkTaskDto> GetById(Guid id)
         {
             return Ok(StubTask(id));
         }
 
+        /// <summary>
+        /// Returns work tasks that belong to a project.
+        /// </summary>
+        /// <param name="projectId">Project identifier.</param>
+        /// <returns>A list of work tasks in the project.</returns>
+        /// <response code="200">The list of work tasks for the project.</response>
         [HttpGet("by-project/{projectId:guid}")]
+        [ProducesResponseType(typeof(IReadOnlyList<WorkTaskDto>), StatusCodes.Status200OK)]
         public ActionResult<IReadOnlyList<WorkTaskDto>> GetByProjectId(Guid projectId)
         {
             var task = StubTask();
@@ -29,7 +55,16 @@ namespace TaskTracker.Api.Controllers
             return Ok(new[] { task });
         }
 
+        /// <summary>
+        /// Creates a new work task.
+        /// </summary>
+        /// <param name="dto">Task data to create.</param>
+        /// <returns>The created work task.</returns>
+        /// <response code="201">The task was created.</response>
+        /// <response code="400">The request body is invalid.</response>
         [HttpPost]
+        [ProducesResponseType(typeof(WorkTaskDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public ActionResult<WorkTaskDto> Create([FromBody] CreateWorkTaskDto dto)
         {
             var created = StubTask();
@@ -41,7 +76,19 @@ namespace TaskTracker.Api.Controllers
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
+        /// <summary>
+        /// Updates an existing work task.
+        /// </summary>
+        /// <param name="id">Task identifier.</param>
+        /// <param name="dto">Updated task data.</param>
+        /// <returns>The updated work task.</returns>
+        /// <response code="200">The task was updated.</response>
+        /// <response code="400">The request body is invalid.</response>
+        /// <response code="404">The task was not found.</response>
         [HttpPut("{id:guid}")]
+        [ProducesResponseType(typeof(WorkTaskDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public ActionResult<WorkTaskDto> Update(Guid id, [FromBody] UpdateWorkTaskDto dto)
         {
             var updated = StubTask(id);
@@ -52,7 +99,15 @@ namespace TaskTracker.Api.Controllers
             return Ok(updated);
         }
 
+        /// <summary>
+        /// Deletes a work task.
+        /// </summary>
+        /// <param name="id">Task identifier.</param>
+        /// <response code="204">The task was deleted.</response>
+        /// <response code="404">The task was not found.</response>
         [HttpDelete("{id:guid}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult Delete(Guid id)
         {
             return NoContent();

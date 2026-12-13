@@ -3,23 +3,51 @@ using TaskTracker.Application.DTOs.WorkTaskStatus;
 
 namespace TaskTracker.Api.Controllers
 {
+    /// <summary>
+    /// Manages work task statuses.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
+    [Produces("application/json")]
     public class WorkTaskStatusesController : ControllerBase
     {
+        /// <summary>
+        /// Returns all task statuses.
+        /// </summary>
+        /// <returns>A list of task statuses.</returns>
+        /// <response code="200">The list of task statuses.</response>
         [HttpGet]
+        [ProducesResponseType(typeof(IReadOnlyList<WorkTaskStatusDto>), StatusCodes.Status200OK)]
         public ActionResult<IReadOnlyList<WorkTaskStatusDto>> GetAll()
         {
             return Ok(new[] { StubStatus() });
         }
 
+        /// <summary>
+        /// Returns a task status by identifier.
+        /// </summary>
+        /// <param name="id">Status identifier.</param>
+        /// <returns>The requested status.</returns>
+        /// <response code="200">The status was found.</response>
+        /// <response code="404">The status was not found.</response>
         [HttpGet("{id:guid}")]
+        [ProducesResponseType(typeof(WorkTaskStatusDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public ActionResult<WorkTaskStatusDto> GetById(Guid id)
         {
             return Ok(StubStatus(id));
         }
 
+        /// <summary>
+        /// Creates a new task status.
+        /// </summary>
+        /// <param name="dto">Status data to create.</param>
+        /// <returns>The created status.</returns>
+        /// <response code="201">The status was created.</response>
+        /// <response code="400">The request body is invalid.</response>
         [HttpPost]
+        [ProducesResponseType(typeof(WorkTaskStatusDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public ActionResult<WorkTaskStatusDto> Create([FromBody] CreateWorkTaskStatusDto dto)
         {
             var created = StubStatus();
@@ -28,7 +56,19 @@ namespace TaskTracker.Api.Controllers
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
+        /// <summary>
+        /// Updates an existing task status.
+        /// </summary>
+        /// <param name="id">Status identifier.</param>
+        /// <param name="dto">Updated status data.</param>
+        /// <returns>The updated status.</returns>
+        /// <response code="200">The status was updated.</response>
+        /// <response code="400">The request body is invalid.</response>
+        /// <response code="404">The status was not found.</response>
         [HttpPut("{id:guid}")]
+        [ProducesResponseType(typeof(WorkTaskStatusDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public ActionResult<WorkTaskStatusDto> Update(Guid id, [FromBody] UpdateWorkTaskStatusDto dto)
         {
             var updated = StubStatus(id);
@@ -37,7 +77,15 @@ namespace TaskTracker.Api.Controllers
             return Ok(updated);
         }
 
+        /// <summary>
+        /// Deletes a task status.
+        /// </summary>
+        /// <param name="id">Status identifier.</param>
+        /// <response code="204">The status was deleted.</response>
+        /// <response code="404">The status was not found.</response>
         [HttpDelete("{id:guid}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult Delete(Guid id)
         {
             return NoContent();

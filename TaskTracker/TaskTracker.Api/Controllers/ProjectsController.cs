@@ -4,23 +4,51 @@ using TaskTracker.Application.DTOs.User;
 
 namespace TaskTracker.Api.Controllers
 {
+    /// <summary>
+    /// Manages projects and their members.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
+    [Produces("application/json")]
     public class ProjectsController : ControllerBase
     {
+        /// <summary>
+        /// Returns all projects.
+        /// </summary>
+        /// <returns>A list of projects.</returns>
+        /// <response code="200">The list of projects.</response>
         [HttpGet]
+        [ProducesResponseType(typeof(IReadOnlyList<ProjectDto>), StatusCodes.Status200OK)]
         public ActionResult<IReadOnlyList<ProjectDto>> GetAll()
         {
             return Ok(new[] { StubProject() });
         }
 
+        /// <summary>
+        /// Returns a project by identifier.
+        /// </summary>
+        /// <param name="id">Project identifier.</param>
+        /// <returns>The requested project.</returns>
+        /// <response code="200">The project was found.</response>
+        /// <response code="404">The project was not found.</response>
         [HttpGet("{id:guid}")]
+        [ProducesResponseType(typeof(ProjectDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public ActionResult<ProjectDto> GetById(Guid id)
         {
             return Ok(StubProject(id));
         }
 
+        /// <summary>
+        /// Creates a new project.
+        /// </summary>
+        /// <param name="dto">Project data to create.</param>
+        /// <returns>The created project.</returns>
+        /// <response code="201">The project was created.</response>
+        /// <response code="400">The request body is invalid.</response>
         [HttpPost]
+        [ProducesResponseType(typeof(ProjectDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public ActionResult<ProjectDto> Create([FromBody] CreateProjectDto dto)
         {
             var created = StubProject();
@@ -29,7 +57,19 @@ namespace TaskTracker.Api.Controllers
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
+        /// <summary>
+        /// Updates an existing project.
+        /// </summary>
+        /// <param name="id">Project identifier.</param>
+        /// <param name="dto">Updated project data.</param>
+        /// <returns>The updated project.</returns>
+        /// <response code="200">The project was updated.</response>
+        /// <response code="400">The request body is invalid.</response>
+        /// <response code="404">The project was not found.</response>
         [HttpPut("{id:guid}")]
+        [ProducesResponseType(typeof(ProjectDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public ActionResult<ProjectDto> Update(Guid id, [FromBody] UpdateProjectDto dto)
         {
             var updated = StubProject(id);
@@ -38,7 +78,15 @@ namespace TaskTracker.Api.Controllers
             return Ok(updated);
         }
 
+        /// <summary>
+        /// Deletes a project.
+        /// </summary>
+        /// <param name="id">Project identifier.</param>
+        /// <response code="204">The project was deleted.</response>
+        /// <response code="404">The project was not found.</response>
         [HttpDelete("{id:guid}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult Delete(Guid id)
         {
             return NoContent();

@@ -4,23 +4,51 @@ using TaskTracker.Application.DTOs.User;
 
 namespace TaskTracker.Api.Controllers
 {
+    /// <summary>
+    /// Manages file attachments on work tasks.
+    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
+    [Produces("application/json")]
     public class TaskAttachmentsController : ControllerBase
     {
+        /// <summary>
+        /// Returns all task attachments.
+        /// </summary>
+        /// <returns>A list of attachments.</returns>
+        /// <response code="200">The list of attachments.</response>
         [HttpGet]
+        [ProducesResponseType(typeof(IReadOnlyList<TaskAttachmentDto>), StatusCodes.Status200OK)]
         public ActionResult<IReadOnlyList<TaskAttachmentDto>> GetAll()
         {
             return Ok(new[] { StubAttachment() });
         }
 
+        /// <summary>
+        /// Returns an attachment by identifier.
+        /// </summary>
+        /// <param name="id">Attachment identifier.</param>
+        /// <returns>The requested attachment.</returns>
+        /// <response code="200">The attachment was found.</response>
+        /// <response code="404">The attachment was not found.</response>
         [HttpGet("{id:guid}")]
+        [ProducesResponseType(typeof(TaskAttachmentDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public ActionResult<TaskAttachmentDto> GetById(Guid id)
         {
             return Ok(StubAttachment(id));
         }
 
+        /// <summary>
+        /// Creates a new attachment metadata record.
+        /// </summary>
+        /// <param name="dto">Attachment data to create.</param>
+        /// <returns>The created attachment.</returns>
+        /// <response code="201">The attachment was created.</response>
+        /// <response code="400">The request body is invalid.</response>
         [HttpPost]
+        [ProducesResponseType(typeof(TaskAttachmentDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public ActionResult<TaskAttachmentDto> Create([FromBody] CreateTaskAttachmentDto dto)
         {
             var created = StubAttachment();
@@ -31,7 +59,15 @@ namespace TaskTracker.Api.Controllers
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
+        /// <summary>
+        /// Deletes an attachment.
+        /// </summary>
+        /// <param name="id">Attachment identifier.</param>
+        /// <response code="204">The attachment was deleted.</response>
+        /// <response code="404">The attachment was not found.</response>
         [HttpDelete("{id:guid}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult Delete(Guid id)
         {
             return NoContent();
@@ -54,7 +90,7 @@ namespace TaskTracker.Api.Controllers
                 UploadedById = user.Id,
                 FileName = "stub.txt",
                 ContentType = "text/plain",
-                FileSize = 0,
+                FileSize = 248_832,
                 CreatedAt = DateTimeOffset.UnixEpoch,
                 UploadedBy = user
             };
