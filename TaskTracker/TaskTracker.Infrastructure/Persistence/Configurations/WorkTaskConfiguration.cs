@@ -34,16 +34,6 @@ namespace TaskTracker.Infrastructure.Persistence.Configurations
             builder.HasMany(task => task.Assignees)
                 .WithMany(user => user.AssignedTasks)
                 .UsingEntity(join => join.ToTable("WorkTaskAssignees"));
-
-            builder.HasMany(task => task.Comments)
-                .WithOne(comment => comment.Task)
-                .HasForeignKey(comment => comment.WorkTaskId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            builder.HasMany(task => task.Attachments)
-                .WithOne(attachment => attachment.Task)
-                .HasForeignKey(attachment => attachment.WorkTaskId)
-                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

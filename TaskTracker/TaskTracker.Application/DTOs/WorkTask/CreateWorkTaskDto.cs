@@ -40,6 +40,12 @@ namespace TaskTracker.Application.DTOs.WorkTask
         public DateTimeOffset DueDate { get; set; }
 
         /// <summary>
+        /// Identifier of the user who creates the task.
+        /// Until JWT is implemented, the client must send this value explicitly.
+        /// </summary>
+        public Guid CreatedById { get; set; }
+
+        /// <summary>
         /// Identifiers of users assigned to the task.
         /// </summary>
         public ICollection<Guid> AssigneeIds { get; set; } = new List<Guid>();

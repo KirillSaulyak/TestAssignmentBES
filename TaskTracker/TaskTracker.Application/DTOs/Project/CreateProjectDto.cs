@@ -22,6 +22,12 @@ namespace TaskTracker.Application.DTOs.Project
         public string Description { get; set; } = string.Empty;
 
         /// <summary>
+        /// Identifier of the user who creates the project.
+        /// Until JWT is implemented, the client must send this value explicitly.
+        /// </summary>
+        public Guid CreatedById { get; set; }
+
+        /// <summary>
         /// Identifiers of users to add as project members.
         /// </summary>
         public ICollection<Guid> MemberIds { get; set; } = new List<Guid>();

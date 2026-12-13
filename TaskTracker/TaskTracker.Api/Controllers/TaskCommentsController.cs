@@ -6,10 +6,12 @@ namespace TaskTracker.Api.Controllers
 {
     /// <summary>
     /// Manages comments on work tasks.
+    /// JWT Bearer is part of the API contract; the token is not validated in this assignment.
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public class TaskCommentsController : ControllerBase
     {
         /// <summary>
@@ -33,10 +35,25 @@ namespace TaskTracker.Api.Controllers
         /// <response code="404">The comment was not found.</response>
         [HttpGet("{id:guid}")]
         [ProducesResponseType(typeof(TaskCommentDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public ActionResult<TaskCommentDto> GetById(Guid id)
         {
             return Ok(StubComment(id));
+        }
+
+        /// <summary>
+        /// Returns comments that belong to a work task.
+        /// </summary>
+        /// <param name="workTaskId">Task identifier.</param>
+        /// <returns>A list of comments for the task.</returns>
+        /// <response code="200">The list of comments for the task.</response>
+        [HttpGet("by-task/{workTaskId:guid}")]
+        [ProducesResponseType(typeof(IReadOnlyList<TaskCommentDto>), StatusCodes.Status200OK)]
+        public ActionResult<IReadOnlyList<TaskCommentDto>> GetByWorkTaskId(Guid workTaskId)
+        {
+            var comment = StubComment();
+            comment.WorkTaskId = workTaskId;
+            return Ok(new[] { comment });
         }
 
         /// <summary>
@@ -48,12 +65,13 @@ namespace TaskTracker.Api.Controllers
         /// <response code="400">The request body is invalid.</response>
         [HttpPost]
         [ProducesResponseType(typeof(TaskCommentDto), StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         public ActionResult<TaskCommentDto> Create([FromBody] CreateTaskCommentDto dto)
         {
             var created = StubComment();
             created.WorkTaskId = dto.WorkTaskId;
             created.Content = dto.Content;
+            created.CreatedById = dto.CreatedById;
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
@@ -68,8 +86,8 @@ namespace TaskTracker.Api.Controllers
         /// <response code="404">The comment was not found.</response>
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(TaskCommentDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public ActionResult<TaskCommentDto> Update(Guid id, [FromBody] UpdateTaskCommentDto dto)
         {
             var updated = StubComment(id);
@@ -85,7 +103,7 @@ namespace TaskTracker.Api.Controllers
         /// <response code="404">The comment was not found.</response>
         [HttpDelete("{id:guid}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public IActionResult Delete(Guid id)
         {
             return NoContent();

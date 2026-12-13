@@ -11,10 +11,12 @@ namespace TaskTracker.Infrastructure.Persistence.Configurations
             builder.HasKey(user => user.Id);
 
             builder.Property(user => user.Name)
-                .IsRequired();
+                .IsRequired()
+                .HasMaxLength(200);
 
             builder.Property(user => user.Email)
-                .IsRequired();
+                .IsRequired()
+                .HasMaxLength(256);
 
             builder.HasIndex(user => user.Email)
                 .IsUnique();

@@ -103,7 +103,10 @@ namespace TaskTracker.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("WorkTaskId");
 
-                    b.ToTable("TaskAttachments");
+                    b.ToTable("TaskAttachments", t =>
+                        {
+                            t.HasCheckConstraint("CK_TaskAttachments_FileSize", "\"FileSize\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("TaskTracker.Domain.Entities.TaskComment", b =>
@@ -149,11 +152,13 @@ namespace TaskTracker.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.HasKey("Id");
 

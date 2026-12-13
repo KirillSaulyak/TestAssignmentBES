@@ -28,9 +28,17 @@ namespace TaskTracker.Application.DTOs.TaskAttachment
         public string ContentType { get; set; } = string.Empty;
 
         /// <summary>
-        /// File size in bytes.
+        /// File size in bytes. Must be greater than or equal to 0.
         /// </summary>
         [Required]
+        [Range(0, long.MaxValue)]
         public long FileSize { get; set; }
+
+        /// <summary>
+        /// Identifier of the user who uploads the file.
+        /// Until JWT is implemented, the client must send this value explicitly.
+        /// After JWT is added, this value is expected to come from the token.
+        /// </summary>
+        public Guid UploadedById { get; set; }
     }
 }

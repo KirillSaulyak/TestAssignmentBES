@@ -1,6 +1,19 @@
 @TaskTracker.Api_HostAddress = http://localhost:5080
 
-GET {{TaskTracker.Api_HostAddress}}/weatherforecast/
+GET {{TaskTracker.Api_HostAddress}}/api/users
 Accept: application/json
 
 ###
+
+GET {{TaskTracker.Api_HostAddress}}/api/projects
+Accept: application/json
+
+###
+
+GET {{TaskTracker.Api_HostAddress}}/api/worktasks
+Accept: application/json
+
+###
+
+GET {{TaskTracker.Api_HostAddress}}/openapi/v1.json
+Accept: application/json

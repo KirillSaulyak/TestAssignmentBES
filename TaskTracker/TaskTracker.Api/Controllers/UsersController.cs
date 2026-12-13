@@ -5,10 +5,12 @@ namespace TaskTracker.Api.Controllers
 {
     /// <summary>
     /// Manages application users.
+    /// JWT Bearer is part of the API contract; the token is not validated in this assignment.
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public class UsersController : ControllerBase
     {
         /// <summary>
@@ -32,7 +34,7 @@ namespace TaskTracker.Api.Controllers
         /// <response code="404">The user was not found.</response>
         [HttpGet("{id:guid}")]
         [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public ActionResult<UserDto> GetById(Guid id)
         {
             return Ok(StubUser(id));
@@ -47,7 +49,7 @@ namespace TaskTracker.Api.Controllers
         /// <response code="400">The request body is invalid.</response>
         [HttpPost]
         [ProducesResponseType(typeof(UserDto), StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         public ActionResult<UserDto> Create([FromBody] CreateUserDto dto)
         {
             var created = StubUser();
@@ -67,8 +69,8 @@ namespace TaskTracker.Api.Controllers
         /// <response code="404">The user was not found.</response>
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public ActionResult<UserDto> Update(Guid id, [FromBody] UpdateUserDto dto)
         {
             var updated = StubUser(id);
@@ -85,7 +87,7 @@ namespace TaskTracker.Api.Controllers
         /// <response code="404">The user was not found.</response>
         [HttpDelete("{id:guid}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public IActionResult Delete(Guid id)
         {
             return NoContent();

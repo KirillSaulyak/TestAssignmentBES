@@ -24,6 +24,9 @@ namespace TaskTracker.Infrastructure.Persistence.Configurations
             builder.Property(attachment => attachment.FileSize)
                 .IsRequired();
 
+            builder.ToTable(table =>
+                table.HasCheckConstraint("CK_TaskAttachments_FileSize", "\"FileSize\" >= 0"));
+
             builder.HasOne(attachment => attachment.Task)
                 .WithMany(task => task.Attachments)
                 .HasForeignKey(attachment => attachment.WorkTaskId)

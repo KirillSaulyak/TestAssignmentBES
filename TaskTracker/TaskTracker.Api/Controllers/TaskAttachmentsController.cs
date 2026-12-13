@@ -5,11 +5,13 @@ using TaskTracker.Application.DTOs.User;
 namespace TaskTracker.Api.Controllers
 {
     /// <summary>
-    /// Manages file attachments on work tasks.
+    /// Manages file attachment metadata on work tasks. Physical file upload is out of scope.
+    /// JWT Bearer is part of the API contract; the token is not validated in this assignment.
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public class TaskAttachmentsController : ControllerBase
     {
         /// <summary>
@@ -33,10 +35,25 @@ namespace TaskTracker.Api.Controllers
         /// <response code="404">The attachment was not found.</response>
         [HttpGet("{id:guid}")]
         [ProducesResponseType(typeof(TaskAttachmentDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public ActionResult<TaskAttachmentDto> GetById(Guid id)
         {
             return Ok(StubAttachment(id));
+        }
+
+        /// <summary>
+        /// Returns attachment metadata that belongs to a work task.
+        /// </summary>
+        /// <param name="workTaskId">Task identifier.</param>
+        /// <returns>A list of attachments for the task.</returns>
+        /// <response code="200">The list of attachments for the task.</response>
+        [HttpGet("by-task/{workTaskId:guid}")]
+        [ProducesResponseType(typeof(IReadOnlyList<TaskAttachmentDto>), StatusCodes.Status200OK)]
+        public ActionResult<IReadOnlyList<TaskAttachmentDto>> GetByWorkTaskId(Guid workTaskId)
+        {
+            var attachment = StubAttachment();
+            attachment.WorkTaskId = workTaskId;
+            return Ok(new[] { attachment });
         }
 
         /// <summary>
@@ -48,7 +65,7 @@ namespace TaskTracker.Api.Controllers
         /// <response code="400">The request body is invalid.</response>
         [HttpPost]
         [ProducesResponseType(typeof(TaskAttachmentDto), StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         public ActionResult<TaskAttachmentDto> Create([FromBody] CreateTaskAttachmentDto dto)
         {
             var created = StubAttachment();
@@ -56,6 +73,7 @@ namespace TaskTracker.Api.Controllers
             created.FileName = dto.FileName;
             created.ContentType = dto.ContentType;
             created.FileSize = dto.FileSize;
+            created.UploadedById = dto.UploadedById;
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
@@ -67,7 +85,7 @@ namespace TaskTracker.Api.Controllers
         /// <response code="404">The attachment was not found.</response>
         [HttpDelete("{id:guid}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public IActionResult Delete(Guid id)
         {
             return NoContent();

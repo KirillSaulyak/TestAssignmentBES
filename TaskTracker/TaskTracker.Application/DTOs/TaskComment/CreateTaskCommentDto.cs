@@ -19,5 +19,11 @@ namespace TaskTracker.Application.DTOs.TaskComment
         [Required]
         [MaxLength(5000)]
         public string Content { get; set; } = string.Empty;
+
+        /// <summary>
+        /// Identifier of the user who writes the comment.
+        /// Until JWT is implemented, the client must send this value explicitly.
+        /// </summary>
+        public Guid CreatedById { get; set; }
     }
 }

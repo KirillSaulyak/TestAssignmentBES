@@ -7,10 +7,12 @@ namespace TaskTracker.Api.Controllers
 {
     /// <summary>
     /// Manages work tasks.
+    /// JWT Bearer is part of the API contract; the token is not validated in this assignment.
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     [Produces("application/json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
     public class WorkTasksController : ControllerBase
     {
         /// <summary>
@@ -34,7 +36,7 @@ namespace TaskTracker.Api.Controllers
         /// <response code="404">The task was not found.</response>
         [HttpGet("{id:guid}")]
         [ProducesResponseType(typeof(WorkTaskDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public ActionResult<WorkTaskDto> GetById(Guid id)
         {
             return Ok(StubTask(id));
@@ -64,7 +66,7 @@ namespace TaskTracker.Api.Controllers
         /// <response code="400">The request body is invalid.</response>
         [HttpPost]
         [ProducesResponseType(typeof(WorkTaskDto), StatusCodes.Status201Created)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         public ActionResult<WorkTaskDto> Create([FromBody] CreateWorkTaskDto dto)
         {
             var created = StubTask();
@@ -73,6 +75,7 @@ namespace TaskTracker.Api.Controllers
             created.Title = dto.Title;
             created.Description = dto.Description;
             created.DueDate = dto.DueDate;
+            created.CreatedById = dto.CreatedById;
             return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
         }
 
@@ -87,8 +90,8 @@ namespace TaskTracker.Api.Controllers
         /// <response code="404">The task was not found.</response>
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(WorkTaskDto), StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public ActionResult<WorkTaskDto> Update(Guid id, [FromBody] UpdateWorkTaskDto dto)
         {
             var updated = StubTask(id);
@@ -107,7 +110,7 @@ namespace TaskTracker.Api.Controllers
         /// <response code="404">The task was not found.</response>
         [HttpDelete("{id:guid}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
-        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         public IActionResult Delete(Guid id)
         {
             return NoContent();
